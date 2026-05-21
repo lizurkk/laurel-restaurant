@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Mocktails - Laurel Restaurant</title>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Merriweather&family=Playfair+Display&display=swap" rel="stylesheet"/>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;font-family:'Merriweather',serif;color:#2e2e2e;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:2rem 1rem 8rem;background:url('laurel-bg.png') no-repeat center center fixed;background-size:cover}
+    .overlay{background:rgba(245,222,179,.88);border-radius:20px;padding:2.5rem 3rem;max-width:870px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.3);text-align:center}
+    h1{font-family:'Great Vibes',cursive;font-size:3rem;margin-bottom:.5rem;font-style:italic;color:#2e2e2e}
+    .intro-text{font-family:'Playfair Display',serif;font-style:italic;font-size:1.05rem;color:#555;margin-bottom:1.2rem;line-height:1.5}
+    .hours{font-family:'Merriweather',serif;font-weight:700;font-size:.95rem;color:#18391E;margin-bottom:1.8rem}
+    .section-title{font-family:'Playfair Display',serif;font-weight:700;font-size:1.5rem;margin:2rem 0 .8rem;border-bottom:2px solid rgba(24,57,30,.3);padding-bottom:.4rem;text-align:left;max-width:650px;margin-left:auto;margin-right:auto;color:#18391E}
+    @keyframes floatUD{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px) scale(1.015)}}
+    .dish{background:#fff;border-radius:15px;padding:1rem 1.5rem;margin:1rem auto;max-width:650px;width:100%;box-shadow:0 6px 22px rgba(0,0,0,.11);text-align:left;animation:floatUD 6s ease-in-out infinite;transition:box-shadow .3s}
+    .dish:hover{box-shadow:0 16px 38px rgba(0,0,0,.25)}
+    .dish-header{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:.25rem;flex-wrap:nowrap;min-width:0}
+    .dish-header h2,.dish-header h3{font-family:'Playfair Display',serif;font-weight:700;font-size:1.1rem;margin:0;color:#2e2e2e;flex-shrink:1;overflow-x:auto;white-space:nowrap}
+    .price{font-weight:700;font-size:.95rem;color:#444;white-space:nowrap;flex-shrink:0}
+    .dish-description{margin:.2rem 0 .6rem;font-size:.85rem;line-height:1.5;color:#666;font-family:'Playfair Display',serif;font-style:italic}
+    .dish-actions{display:flex;align-items:center;justify-content:flex-end;gap:.8rem;margin-top:.5rem;min-height:36px}
+    .add-btn{background:#18391E;color:#fff;border:none;padding:.4rem 1rem;border-radius:20px;cursor:pointer;font-family:'Merriweather',serif;font-size:.8rem;font-weight:700;transition:background .2s,transform .15s}
+    .add-btn:hover{background:#2d5a38;transform:scale(1.05)}
+    .qty-controls{display:none;align-items:center;gap:.5rem}
+    .qty-controls.visible{display:flex}
+    .qty-btn{width:28px;height:28px;border-radius:50%;border:none;background:#18391E;color:#fff;font-size:1rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s,transform .15s;flex-shrink:0}
+    .qty-btn:hover{background:#2d5a38;transform:scale(1.1)}
+    .qty-btn.minus{background:#a33}.qty-btn.minus:hover{background:#c0392b}
+    .qty-num{font-family:'Merriweather',serif;font-weight:700;font-size:.95rem;min-width:18px;text-align:center;color:#18391E}
+    a.back{display:inline-block;margin-top:2.5rem;text-decoration:none;color:#18391E;font-weight:700;background:#f5deb3;padding:.6rem 1.4rem;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.15);transition:transform .3s,box-shadow .3s,background .3s,color .3s;font-family:'Merriweather',serif}
+    a.back:hover{transform:translateY(-5px);box-shadow:0 14px 34px rgba(0,0,0,.3);background:#18391E;color:#fff}
+    /* CART */
+    #floating-cart{position:fixed;bottom:2rem;right:1.5rem;z-index:1000;display:flex;flex-direction:column;align-items:flex-end;gap:.8rem}
+    #cart-toggle{background:#18391E;color:#fff;border:none;width:56px;height:56px;border-radius:50%;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;font-size:1.4rem;position:relative;transition:background .2s,transform .2s}
+    #cart-toggle:hover{background:#2d5a38;transform:scale(1.08)}
+    #cart-bubble{position:absolute;top:-4px;right:-4px;background:#e74c3c;color:#fff;border-radius:50%;width:20px;height:20px;font-size:.7rem;font-weight:700;display:none;align-items:center;justify-content:center}
+    #cart-drawer{background:#fff;border-radius:18px;box-shadow:0 8px 40px rgba(0,0,0,.22);width:310px;max-height:68vh;overflow-y:auto;display:none;flex-direction:column}
+    #cart-drawer.open{display:flex;animation:slideUp .22s ease}
+    @keyframes slideUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+    .cart-drawer-header{padding:.9rem 1.1rem .65rem;border-bottom:1px solid #f0f0f0;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#fff;border-radius:18px 18px 0 0}
+    .cart-drawer-header h3{font-family:'Playfair Display',serif;font-size:1.05rem;margin:0;color:#18391E}
+    .cart-close{background:none;border:none;font-size:1.2rem;cursor:pointer;color:#888}
+    .cart-close:hover{color:#333}
+    .cart-items-list{padding:.5rem 1rem;flex:1}
+    .cart-row{display:flex;align-items:center;gap:.5rem;padding:.5rem 0;border-bottom:1px dashed #f0f0f0;font-size:.8rem}
+    .cart-row:last-child{border-bottom:none}
+    .cart-row-name{flex:1;color:#2e2e2e;font-weight:600}
+    .cart-row-price{color:#18391E;font-weight:700;white-space:nowrap}
+    .cart-row-qty-ctrl{display:flex;align-items:center;gap:3px}
+    .cart-mini-btn{width:20px;height:20px;border-radius:50%;border:none;cursor:pointer;font-size:.85rem;font-weight:700;display:flex;align-items:center;justify-content:center}
+    .cart-mini-plus{background:#18391E;color:#fff}
+    .cart-mini-minus{background:#a33;color:#fff}
+    .cart-mini-qty{font-size:.78rem;font-weight:700;min-width:14px;text-align:center}
+    .cart-row-delete{width:20px;height:20px;border-radius:5px;border:1px solid #f5c6c6;background:transparent;cursor:pointer;color:#a33;display:flex;align-items:center;justify-content:center;font-size:.8rem}
+    .cart-row-delete:hover{background:#fff0f0}
+    .cart-footer{padding:.7rem 1rem .9rem;border-top:2px solid #f5deb3;background:#fffdf5;border-radius:0 0 18px 18px;position:sticky;bottom:0}
+    .cart-total-line{display:flex;justify-content:space-between;font-weight:700;font-size:.9rem;color:#18391E;margin-bottom:.7rem}
+    .cart-order-btn{width:100%;background:#18391E;color:#fff;border:none;padding:.65rem;border-radius:20px;font-weight:700;cursor:pointer;font-family:'Merriweather',serif}
+    .cart-order-btn:hover{background:#2d5a38}
+    .cart-empty-msg{text-align:center;color:#aaa;font-style:italic;padding:1.2rem 0;font-size:.85rem}
+    /* SCROLL TOP */
+    #scroll-top{position:fixed;bottom:2rem;left:1.5rem;z-index:1000;background:#18391E;color:#fff;border:none;width:44px;height:44px;border-radius:50%;font-size:1.2rem;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.2);display:none;align-items:center;justify-content:center;opacity:0;transition:opacity .3s}
+    #scroll-top.visible{display:flex;opacity:1}
+    /* TOAST */
+    #toast{position:fixed;bottom:7rem;left:50%;transform:translateX(-50%) translateY(18px);background:#18391E;color:#fff;padding:.55rem 1.3rem;border-radius:22px;font-size:.82rem;z-index:2000;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;white-space:nowrap}
+    #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+    /* ORDER MODAL */
+    #order-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+    #order-modal-overlay.open{display:flex}
+    #order-modal{background:#1a1a1a;border-radius:24px;padding:2rem 1.5rem 1.5rem;width:min(360px,90vw);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5);animation:modalPop .35s cubic-bezier(.34,1.56,.64,1)}
+    @keyframes modalPop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+    .om-check-circle{width:78px;height:78px;border-radius:50%;border:4px solid #22c55e;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;animation:checkPulse 2s ease-in-out infinite}
+    @keyframes checkPulse{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.4)}50%{box-shadow:0 0 0 12px rgba(34,197,94,0)}}
+    .om-check-circle svg{width:38px;height:38px;stroke:#22c55e;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .om-title{color:#fff;font-family:'Merriweather',serif;font-size:1.25rem;font-weight:700;margin:.4rem 0 .25rem}
+    .om-order-id{color:#aaa;font-size:.82rem;font-family:monospace;margin-bottom:.25rem}
+    .om-subtitle{color:#aaa;font-size:.78rem;font-style:italic;margin-bottom:1.3rem}
+    .om-steps{display:flex;align-items:flex-end;justify-content:center;margin-bottom:1.6rem}
+    .om-step{display:flex;flex-direction:column;align-items:center;gap:.35rem;flex:1}
+    .om-step-icon{width:44px;height:44px;border-radius:50%;background:#2a2a2a;display:flex;align-items:center;justify-content:center;font-size:1.2rem}
+    .om-step.active .om-step-icon{background:#c9a84c;transform:scale(1.15);box-shadow:0 0 0 4px rgba(201,168,76,.25)}
+    .om-step-label{color:#666;font-size:.62rem;font-weight:700;text-align:center;white-space:nowrap}
+    .om-step.active .om-step-label{color:#fff}
+    .om-connector{width:24px;height:3px;background:#2a2a2a;border-radius:2px;margin-bottom:1.4rem;flex-shrink:0}
+    .om-items-summary{background:#2a2a2a;border-radius:12px;padding:.7rem 1rem;margin-bottom:1rem;text-align:left;max-height:120px;overflow-y:auto}
+    .om-item-row{display:flex;justify-content:space-between;font-size:.75rem;color:#ccc;padding:.22rem 0;border-bottom:1px solid #333}
+    .om-item-row:last-child{border-bottom:none}
+    .om-item-row strong{color:#fff}
+    .om-total-row{display:flex;justify-content:space-between;font-weight:700;font-size:.86rem;color:#c9a84c;margin-top:.5rem}
+    .om-btn{width:100%;padding:.7rem;border:none;border-radius:14px;font-weight:700;font-size:.88rem;cursor:pointer;background:#c9a84c;color:#1a1a1a;transition:transform .2s;margin-top:.9rem}
+    .om-btn:hover{transform:scale(1.03)}
+    @media(max-width:768px){.overlay{padding:1.5rem 1.2rem}h1{font-size:2.4rem}#cart-drawer{width:288px}}
+    @media(max-width:480px){#cart-drawer{width:calc(100vw - 2rem)}}
+
+  </style>
+</head>
+<body>
+  <div class="overlay">
+    <h1>Mocktails</h1>
+    <p class="intro-text">Nos créations sans alcool, fraîches et savoureuses.</p>
+    <div class="dish" data-name="Musco Mule" data-price="850">
+      <div class="dish-header"><h2>Musco Mule</h2><span class="price">850 DA</span></div>
+      <p class="dish-description">Citron, menthe, gingembre.</p>
+      <div class="dish-actions">
+        <button class="add-btn" data-action="add" type="button">+ Ajouter</button>
+        <div class="qty-controls">
+          <button class="qty-btn minus" data-action="minus" type="button">−</button>
+          <span class="qty-num">0</span>
+          <button class="qty-btn" data-action="plus" type="button">+</button>
+        </div>
+      </div>
+    </div>
+    <div class="dish" data-name="Apple Cinnamon" data-price="850">
+      <div class="dish-header"><h2>Apple Cinnamon</h2><span class="price">850 DA</span></div>
+      <p class="dish-description">Pomme, cannelle, miel nature, citron.</p>
+      <div class="dish-actions">
+        <button class="add-btn" data-action="add" type="button">+ Ajouter</button>
+        <div class="qty-controls">
+          <button class="qty-btn minus" data-action="minus" type="button">−</button>
+          <span class="qty-num">0</span>
+          <button class="qty-btn" data-action="plus" type="button">+</button>
+        </div>
+      </div>
+    </div>
+    <div class="dish" data-name="Morning Glow" data-price="850">
+      <div class="dish-header"><h2>Morning Glow</h2><span class="price">850 DA</span></div>
+      <p class="dish-description">Orange, citron, miel et gingembre.</p>
+      <div class="dish-actions">
+        <button class="add-btn" data-action="add" type="button">+ Ajouter</button>
+        <div class="qty-controls">
+          <button class="qty-btn minus" data-action="minus" type="button">−</button>
+          <span class="qty-num">0</span>
+          <button class="qty-btn" data-action="plus" type="button">+</button>
+        </div>
+      </div>
+    </div>
+    <div class="dish" data-name="Piña Spirit" data-price="850">
+      <div class="dish-header"><h2>Piña Spirit</h2><span class="price">850 DA</span></div>
+      <p class="dish-description">Ananas, lait de coco, citron.</p>
+      <div class="dish-actions">
+        <button class="add-btn" data-action="add" type="button">+ Ajouter</button>
+        <div class="qty-controls">
+          <button class="qty-btn minus" data-action="minus" type="button">−</button>
+          <span class="qty-num">0</span>
+          <button class="qty-btn" data-action="plus" type="button">+</button>
+        </div>
+      </div>
+    </div>
+    <div class="dish" data-name="Pink Blossom" data-price="850">
+      <div class="dish-header"><h2>Pink Blossom</h2><span class="price">850 DA</span></div>
+      <p class="dish-description">Ananas, fraises, citron.</p>
+      <div class="dish-actions">
+        <button class="add-btn" data-action="add" type="button">+ Ajouter</button>
+        <div class="qty-controls">
+          <button class="qty-btn minus" data-action="minus" type="button">−</button>
+          <span class="qty-num">0</span>
+          <button class="qty-btn" data-action="plus" type="button">+</button>
+        </div>
+      </div>
+    </div>
+    <div class="dish" data-name="Golden Hour" data-price="850">
+      <div class="dish-header"><h2>Golden Hour</h2><span class="price">850 DA</span></div>
+      <p class="dish-description">Citron, mangue, sirop de noisette et fruit de la passion.</p>
+      <div class="dish-actions">
+        <button class="add-btn" data-action="add" type="button">+ Ajouter</button>
+        <div class="qty-controls">
+          <button class="qty-btn minus" data-action="minus" type="button">−</button>
+          <span class="qty-num">0</span>
+          <button class="qty-btn" data-action="plus" type="button">+</button>
+        </div>
+      </div>
+    </div>
+    <div class="dish" data-name="Mojito" data-price="700">
+      <div class="dish-header"><h2>Mojito</h2><span class="price">700 DA</span></div>
+      <p class="dish-description">Menthe fraîche, citron, sucre roux, eau gazeuse.</p>
+      <div class="dish-actions">
+        <button class="add-btn" data-action="add" type="button">+ Ajouter</button>
+        <div class="qty-controls">
+          <button class="qty-btn minus" data-action="minus" type="button">−</button>
+          <span class="qty-num">0</span>
+          <button class="qty-btn" data-action="plus" type="button">+</button>
+        </div>
+      </div>
+    </div>
+    <div class="dish" data-name="Berry Mojito" data-price="850">
+      <div class="dish-header"><h2>Berry Mojito</h2><span class="price">850 DA</span></div>
+      <p class="dish-description">Menthe fraîche, fraises, citron, sucre roux, eau gazeuse.</p>
+      <div class="dish-actions">
+        <button class="add-btn" data-action="add" type="button">+ Ajouter</button>
+        <div class="qty-controls">
+          <button class="qty-btn minus" data-action="minus" type="button">−</button>
+          <span class="qty-num">0</span>
+          <button class="qty-btn" data-action="plus" type="button">+</button>
+        </div>
+      </div>
+    </div>
+    <div class="dish" data-name="Mango Mojito" data-price="850">
+      <div class="dish-header"><h2>Mango Mojito</h2><span class="price">850 DA</span></div>
+      <p class="dish-description">Menthe fraîche, citron, sucre roux, eau gazeuse parfumée à la mangue.</p>
+      <div class="dish-actions">
+        <button class="add-btn" data-action="add" type="button">+ Ajouter</button>
+        <div class="qty-controls">
+          <button class="qty-btn minus" data-action="minus" type="button">−</button>
+          <span class="qty-num">0</span>
+          <button class="qty-btn" data-action="plus" type="button">+</button>
+        </div>
+      </div>
+    </div>
+    <a href="laurel.html" class="back">ACCUEIL</a>
+  </div>
+
+  <div id="floating-cart">
+    <div id="cart-drawer">
+      <div class="cart-drawer-header"><h3>🛒 Panier</h3><button class="cart-close" data-close-cart type="button">✕</button></div>
+      <div class="cart-items-list" id="cart-items-list"></div>
+      <div class="cart-footer" id="cart-footer" style="display:none">
+        <div class="cart-total-line"><span>Total</span><span id="cart-total-price">0 DA</span></div>
+        <button class="cart-order-btn" id="cart-order-btn" type="button">Commander →</button>
+      </div>
+    </div>
+    <button id="cart-toggle" type="button" aria-label="Ouvrir le panier">🛒<span id="cart-bubble">0</span></button>
+  </div>
+  <button id="scroll-top" type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Remonter en haut">↑</button>
+  <div id="toast"></div>
+  <div id="order-modal-overlay">
+    <div id="order-modal">
+      <div class="om-check-circle"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+      <div class="om-title">Commande reçue ✓</div>
+      <div class="om-order-id" id="om-order-id">N° de commande : #----</div>
+      <div class="om-subtitle">Votre commande sera préparée très prochainement.</div>
+      <div class="om-steps">
+        <div class="om-step active"><div class="om-step-icon">🧾</div><div class="om-step-label">Reçu</div></div>
+        <div class="om-connector"></div>
+        <div class="om-step"><div class="om-step-icon">👨‍🍳</div><div class="om-step-label">En préparation</div></div>
+        <div class="om-connector"></div>
+        <div class="om-step"><div class="om-step-icon">🔔</div><div class="om-step-label">Prêt</div></div>
+        <div class="om-connector"></div>
+        <div class="om-step"><div class="om-step-icon">💳</div><div class="om-step-label">Payé</div></div>
+      </div>
+      <div class="om-items-summary" id="om-items-summary"></div>
+      <div class="om-total-row"><span>Total</span><span id="om-total">0 DA</span></div>
+      <button class="om-btn" id="om-btn-more">+ Commander autre chose</button>
+    </div>
+  </div>
+
+  <script>
+  let cart = {};
+  const $ = id => document.getElementById(id);
+
+  function syncDishUI(dish, name){
+    const item = cart[name];
+    const q = dish.querySelector('.qty-controls');
+    const n = dish.querySelector('.qty-num');
+    const add = dish.querySelector('.add-btn');
+    if(!q||!n||!add) return;
+    if(!item){ q.classList.remove('visible'); add.style.display='inline-block'; n.textContent='0'; return; }
+    q.classList.add('visible'); n.textContent=item.qty; add.style.display='none';
+  }
+
+  function updateCart(){
+    const list=$('cart-items-list'), footer=$('cart-footer'), bubble=$('cart-bubble');
+    const keys=Object.keys(cart);
+    let totalQty=0, totalPrice=0;
+    if(!keys.length){
+      list.innerHTML='<div class="cart-empty-msg">Votre panier est vide.</div>';
+      footer.style.display='none'; bubble.style.display='none'; return;
+    }
+    list.innerHTML=keys.map(name=>{
+      const it=cart[name]; totalQty+=it.qty; totalPrice+=it.price*it.qty;
+      return `<div class="cart-row">
+        <span class="cart-row-name">${name}</span>
+        <div class="cart-row-qty-ctrl">
+          <button class="cart-mini-btn cart-mini-minus" data-m="${name}" type="button">−</button>
+          <span class="cart-mini-qty">${it.qty}</span>
+          <button class="cart-mini-btn cart-mini-plus" data-p="${name}" type="button">+</button>
+        </div>
+        <span class="cart-row-price">${(it.price*it.qty).toLocaleString()} DA</span>
+        <button class="cart-row-delete" data-delete-item="${name}" type="button" aria-label="Supprimer">✕</button>
+      </div>`;
+    }).join('');
+    $('cart-total-price').textContent=totalPrice.toLocaleString()+' DA';
+    footer.style.display='block';
+    bubble.style.display='flex'; bubble.textContent=totalQty;
+  }
+
+  function cartAdd(name, price, delta){
+    if(!cart[name]){ if(delta<=0) return; cart[name]={price,qty:0}; }
+    cart[name].qty+=delta;
+    if(cart[name].qty<=0) delete cart[name];
+    const dish=document.querySelector(`.dish[data-name="${CSS.escape(name)}"]`);
+    if(dish) syncDishUI(dish, name);
+    updateCart();
+  }
+
+  function showToast(msg){
+    const t=$('toast'); t.textContent=msg; t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'),2000);
+  }
+
+  function toggleCart(){ $('cart-drawer').classList.toggle('open'); }
+
+  function passOrder(){
+    if(!Object.keys(cart).length){ showToast('⚠️ Panier vide'); return; }
+    const orderId='#'+Math.random().toString(16).substr(2,6).toUpperCase();
+    let total=0;
+    const items=Object.keys(cart).map(name=>{
+      const it=cart[name]; total+=it.price*it.qty;
+      return {name, qty:it.qty, price:it.price};
+    });
+    localStorage.setItem('laurel_last_order', JSON.stringify({orderId,items,total}));
+    cart={};
+    document.querySelectorAll('.dish').forEach(d=>{
+      d.querySelector('.qty-controls')?.classList.remove('visible');
+      const n=d.querySelector('.qty-num'); if(n) n.textContent='0';
+      const a=d.querySelector('.add-btn'); if(a) a.style.display='inline-block';
+    });
+    updateCart();
+    window.location.href='recu-commande.html';
+  }
+
+  /* Event delegation */
+  document.addEventListener('click', e=>{
+    const t=e.target;
+    if(t.id==='cart-toggle'){ toggleCart(); return; }
+    if(t.id==='cart-order-btn'){ passOrder(); return; }
+    if(t.hasAttribute('data-close-cart')){ $('cart-drawer').classList.remove('open'); return; }
+    if(t.classList.contains('cart-mini-minus')){ cartAdd(t.dataset.m, cart[t.dataset.m]?.price||0, -1); return; }
+    if(t.classList.contains('cart-mini-plus')){ cartAdd(t.dataset.p, cart[t.dataset.p]?.price||0, 1); return; }
+    if(t.classList.contains('cart-row-delete')){ delete cart[t.dataset.deleteItem]; const d=document.querySelector(`.dish[data-name="${CSS.escape(t.dataset.deleteItem)}"]`); if(d) syncDishUI(d,t.dataset.deleteItem); updateCart(); return; }
+    const btn=t.closest('[data-action]');
+    if(btn){
+      const dish=btn.closest('.dish'); if(!dish) return;
+      const name=dish.dataset.name, price=+dish.dataset.price, action=btn.dataset.action;
+      if(action==='add'){ cartAdd(name,price,1); showToast('✓ '+name+' ajouté'); }
+      else if(action==='plus') cartAdd(name,price,1);
+      else if(action==='minus') cartAdd(name,price,-1);
+    }
+    const overlay=document.getElementById('order-modal-overlay');
+    if(overlay&&t===overlay) overlay.classList.remove('open');
+  });
+
+  window.addEventListener('scroll',()=>{
+    const s=$('scroll-top');
+    if(!s) return;
+    if(window.scrollY>300) s.classList.add('visible'); else s.classList.remove('visible');
+  });
+
+  document.querySelectorAll('.dish').forEach(d=>syncDishUI(d,d.dataset.name));
+  updateCart();
+
+  </script>
+</body>
+</html>

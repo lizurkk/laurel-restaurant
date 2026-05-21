@@ -1,0 +1,46 @@
+{
+  "sections": [
+    {
+      "name": "Petit Déjeuner",
+      "count": 6,
+      "minPrice": 450,
+      "maxPrice": 1200
+    },
+    {
+      "name": "Brunch Salé",
+      "count": 5,
+      "minPrice": 650,
+      "maxPrice": 1800
+    },
+    {
+      "name": "Brunch Sucré",
+      "count": 5,
+      "minPrice": 550,
+      "maxPrice": 1400
+    },
+    {
+      "name": "Menu Principal",
+      "count": 12,
+      "minPrice": 800,
+      "maxPrice": 3200
+    },
+    {
+      "name": "Mocktails",
+      "count": 6,
+      "minPrice": 400,
+      "maxPrice": 750
+    },
+    {
+      "name": "Cold Drinks",
+      "count": 4,
+      "minPrice": 250,
+      "maxPrice": 500
+    },
+    {
+      "name": "Hot Drinks",
+      "count": 6,
+      "minPrice": 200,
+      "maxPrice": 600
+    }
+  ]
+}

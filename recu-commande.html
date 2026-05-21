@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Commande reçue - Laurel Restaurant</title>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Merriweather&family=Playfair+Display&display=swap" rel="stylesheet"/>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Merriweather',serif;color:#2e2e2e;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem 1rem;background:url('laurel-bg.png') no-repeat center center fixed;background-size:cover}
+
+    #order-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:9999;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(5px)}
+    #order-modal{background:#1a1a1a;border-radius:24px;padding:2rem 1.5rem 1.5rem;width:min(420px,92vw);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5);animation:modalPop .35s cubic-bezier(.34,1.56,.64,1)}
+    @keyframes modalPop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+
+    .om-check-circle{width:82px;height:82px;border-radius:50%;border:4px solid #22c55e;display:flex;align-items:center;justify-content:center;margin:0 auto 1.2rem;animation:checkPulse 2s ease-in-out infinite}
+    @keyframes checkPulse{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.4)}50%{box-shadow:0 0 0 14px rgba(34,197,94,0)}}
+    .om-check-circle svg{width:42px;height:42px;stroke:#22c55e;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+    .om-title{color:#fff;font-family:'Merriweather',serif;font-size:1.35rem;font-weight:700;margin:.5rem 0 .3rem}
+    .om-order-id{color:#aaa;font-size:.85rem;font-family:monospace;margin-bottom:.3rem}
+    .om-subtitle{color:#aaa;font-size:.82rem;font-style:italic;margin-bottom:1.5rem}
+
+    .om-steps{display:flex;align-items:flex-end;justify-content:center;margin-bottom:1.8rem}
+    .om-step{display:flex;flex-direction:column;align-items:center;gap:.4rem;flex:1}
+    .om-step-icon{width:48px;height:48px;border-radius:50%;background:#2a2a2a;display:flex;align-items:center;justify-content:center;font-size:1.3rem}
+    .om-step.active .om-step-icon{background:#c9a84c;transform:scale(1.15);box-shadow:0 0 0 4px rgba(201,168,76,.25)}
+    .om-step-label{color:#666;font-size:.65rem;font-weight:700;text-align:center;white-space:nowrap}
+    .om-step.active .om-step-label{color:#fff}
+    .om-connector{width:26px;height:3px;background:#2a2a2a;border-radius:2px;margin-bottom:1.5rem;flex-shrink:0}
+
+    .om-items-summary{background:#2a2a2a;border-radius:12px;padding:.8rem 1rem;margin-bottom:1.2rem;text-align:left;max-height:150px;overflow-y:auto}
+    .om-item-row{display:flex;justify-content:space-between;font-size:.78rem;color:#ccc;padding:.25rem 0;border-bottom:1px solid #333}
+    .om-item-row:last-child{border-bottom:none}
+    .om-item-row strong{color:#fff}
+    .om-total-row{display:flex;justify-content:space-between;font-weight:700;font-size:.9rem;color:#c9a84c;margin-top:.6rem}
+
+    .om-btn{width:100%;padding:.75rem;border:none;border-radius:14px;font-weight:700;font-size:.92rem;cursor:pointer;background:#c9a84c;color:#1a1a1a;transition:transform .2s;margin-top:.9rem;font-family:'Merriweather',serif}
+    .om-btn:hover{transform:scale(1.03)}
+    .om-btn-secondary{background:#2a2a2a;color:#f5deb3;margin-top:.5rem}
+    .om-btn-secondary:hover{background:#333}
+  </style>
+</head>
+<body>
+  <div id="order-modal-overlay">
+    <div id="order-modal">
+      <div class="om-check-circle">
+        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div class="om-title">Commande reçue ✓</div>
+      <div class="om-order-id" id="om-order-id">N° de commande : #----</div>
+      <div class="om-subtitle">Votre commande sera préparée très prochainement.</div>
+
+      <div class="om-steps">
+        <div class="om-step active"><div class="om-step-icon">🧾</div><div class="om-step-label">Reçu</div></div>
+        <div class="om-connector"></div>
+        <div class="om-step"><div class="om-step-icon">👨‍🍳</div><div class="om-step-label">En préparation</div></div>
+        <div class="om-connector"></div>
+        <div class="om-step"><div class="om-step-icon">🔔</div><div class="om-step-label">Prêt</div></div>
+        <div class="om-connector"></div>
+        <div class="om-step"><div class="om-step-icon">💳</div><div class="om-step-label">Payé</div></div>
+      </div>
+
+      <div class="om-items-summary" id="om-items-summary"></div>
+      <div class="om-total-row"><span>Total</span><span id="om-total">0 DA</span></div>
+
+      <button class="om-btn" id="om-btn-more">+ Commander autre chose</button>
+      <button class="om-btn om-btn-secondary" id="om-btn-dash">📊 Voir le dashboard</button>
+    </div>
+  </div>
+
+  <script>
+    const STORE_KEY = 'laurel_last_order';
+
+    function safeParse(json){ try{ return JSON.parse(json); }catch{ return null; } }
+
+    const data = safeParse(localStorage.getItem(STORE_KEY));
+    const items = Array.isArray(data?.items) ? data.items : (Array.isArray(data?.cart) ? data.cart : null);
+
+    if(!data || !items){
+      document.getElementById('om-order-id').textContent = 'N° de commande : #----';
+      document.getElementById('om-items-summary').innerHTML = '<div class="om-item-row" style="border-bottom:none;justify-content:center"><span>Panier vide</span></div>';
+      document.getElementById('om-total').textContent = '0 DA';
+    } else {
+      document.getElementById('om-order-id').textContent = 'N° de commande : ' + (data.orderId || '#----');
+      const html = items.map(it => {
+        const sub = Number(it.price||0) * Number(it.qty||0);
+        return `<div class="om-item-row"><span><strong>×${it.qty}</strong> ${it.name}</span><span>${sub.toLocaleString('fr-DZ')} DA</span></div>`;
+      }).join('');
+      document.getElementById('om-items-summary').innerHTML = html;
+      const total = Number(data.total || items.reduce((s,it)=>s+(Number(it.price||0)*Number(it.qty||0)),0));
+      document.getElementById('om-total').textContent = total.toLocaleString('fr-DZ') + ' DA';
+    }
+
+    document.getElementById('om-btn-more').addEventListener('click', () => {
+      localStorage.removeItem(STORE_KEY);
+      window.location.href = 'laurel.html';
+    });
+
+    document.getElementById('om-btn-dash').addEventListener('click', () => {
+      window.location.href = 'dashboard.html';
+    });
+  </script>
+</body>
+</html>
